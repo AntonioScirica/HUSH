@@ -730,12 +730,7 @@ struct ClassicHomeView: View {
             let entries: [VaultEntry] = p.id == correnteID
                 ? vm.store.allEntries
                 : VaultLibrary.shared.entries(of: p)
-            let voci = entries
-                .filter {
-                    $0.title.lowercased().contains(q)
-                        || $0.username.lowercased().contains(q)
-                        || $0.url.lowercased().contains(q)
-                }
+            let voci = EntrySearch.rank(entries, query: q, entry: { $0 }, project: { _ in p.name })
                 .map { RisultatoGlobale(id: $0.id, progetto: p, titolo: $0.title) }
             return voci.isEmpty ? nil : (progetto: p, voci: voci)
         }

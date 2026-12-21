@@ -166,17 +166,16 @@ final class LocalBridgeServer {
                 .trimmingCharacters(in: .whitespaces).lowercased()
             guard !q.isEmpty else { return ["entries": []] }
             var found: [[String: String]] = []
-            for project in VaultFileManager.shared.projects {
-                for entry in VaultLibrary.shared.entries(of: project) {
-                    let testo = [entry.title, entry.username, project.name].joined(separator: " ").lowercased()
-                    guard testo.contains(q) else { continue }
-                    found.append([
-                        "title": entry.title,
-                        "username": entry.username,
-                        "password": entry.password,
-                        "projectName": project.name,
-                    ])
-                }
+            let tutte = VaultFileManager.shared.projects.flatMap { project in
+                VaultLibrary.shared.entries(of: project).map { (entry: $0, project: project) }
+            }
+            for (entry, project) in EntrySearch.rank(tutte, query: q, entry: \.entry, project: \.project.name) {
+                found.append([
+                    "title": entry.title,
+                    "username": entry.username,
+                    "password": entry.password,
+                    "projectName": project.name,
+                ])
             }
             return ["entries": Array(found.prefix(8))]
 

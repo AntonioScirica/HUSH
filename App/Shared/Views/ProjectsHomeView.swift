@@ -1050,23 +1050,13 @@ struct ProjectsHomeView: View {
         guard !q.isEmpty else { return [] }
         // solo fra i vault già aperti: cercare ovunque vorrebbe dire
         // decifrare ogni progetto a ogni lettera digitata
-        return projects.filter { library.isLoaded($0) }.flatMap { p -> [(project: VaultFileManager.Project, folder: Int, name: String)] in
-            library.entries(of: p).enumerated()
-                // Non solo il titolo: utente, url, note e campi personalizzati
-                // sono spesso l'unico indizio che ci si ricorda. La password
-                // resta fuori apposta — cercarla vorrebbe dire scriverla in
-                // chiaro nel campo di ricerca.
-                .filter { i, entry in
-                    if entry.title.lowercased().contains(q)
-                        || entry.username.lowercased().contains(q)
-                        || entry.url.lowercased().contains(q)
-                        || entry.notes.lowercased().contains(q) { return true }
-                    return entry.customFields.contains { $0.key.lowercased().contains(q) || $0.value.lowercased().contains(q) }
-                }
-                .map { (project: p, folder: $0.offset + 1, name: $0.element.title) }
+        // folder = posizione nel cassetto, presa prima di ordinare
+        let tutte = projects.filter { library.isLoaded($0) }.flatMap { p in
+            library.entries(of: p).enumerated().map { (project: p, folder: $0.offset + 1, entry: $0.element) }
         }
-        .prefix(20)
-        .map { $0 }
+        return EntrySearch.rank(tutte, query: q, entry: \.entry, project: \.project.name)
+            .prefix(20)
+            .map { (project: $0.project, folder: $0.folder, name: $0.entry.title) }
     }
 
     private var suggestionsList: some View {

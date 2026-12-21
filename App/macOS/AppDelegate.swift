@@ -37,10 +37,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             forName: .scorciatoieHushRiprendi, object: nil, queue: .main
         ) { [weak self] _ in Task { @MainActor in self?.registraScorciatoie() } }
 
-        // Se è passata una settimana dall'ultimo backup su Drive, parte da
-        // sé — non costa niente controllare se non è ancora il momento.
-        if !DemoMode.attivo { Task { await GoogleDriveBackup.backupIfDue() } }
-
         setupStatusItem()
         NSApp.setActivationPolicy(Preferences.mostraDock ? .regular : .accessory)
 

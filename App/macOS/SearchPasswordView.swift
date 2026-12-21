@@ -50,22 +50,8 @@ struct SearchPasswordView: View {
         let tutti = VaultFileManager.shared.projects
             .filter { libreria.isLoaded($0) }
             .flatMap { project in libreria.entries(of: project).map { Match(entry: $0, project: project) } }
-        // Cerca in QUALSIASI campo della voce, non solo titolo e utente:
-        // url, note e campi personalizzati sono spesso l'unico indizio che
-        // ci si ricorda ("quella voce con dentro il numero di telefono...").
-        // La password resta fuori apposta: cercarla per contenuto vorrebbe
-        // dire scriverla in chiaro nel campo di ricerca.
-        return tutti
-            .filter { match in
-                let entry = match.entry
-                if entry.title.lowercased().contains(q)
-                    || entry.username.lowercased().contains(q)
-                    || entry.url.lowercased().contains(q)
-                    || entry.notes.lowercased().contains(q)
-                    || match.project.name.lowercased().contains(q) { return true }
-                return entry.customFields.contains { $0.key.lowercased().contains(q) || $0.value.lowercased().contains(q) }
-            }
-            .sorted { $0.entry.title.lowercased() < $1.entry.title.lowercased() }
+        // ogni parola in un campo qualsiasi, cassetto compreso: vedi EntrySearch
+        return EntrySearch.rank(tutti, query: query, entry: \.entry, project: \.project.name)
             .prefix(Self.massimoRisultati)
             .map { $0 }
     }

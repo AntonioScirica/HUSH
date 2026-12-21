@@ -42,14 +42,7 @@ final class VaultViewModel: ObservableObject {
             $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
         }
         guard !searchText.trimmingCharacters(in: .whitespaces).isEmpty else { return all }
-        let q = searchText.lowercased()
-        return all.filter { entry in
-            if entry.title.lowercased().contains(q)
-                || entry.username.lowercased().contains(q)
-                || entry.url.lowercased().contains(q)
-                || entry.notes.lowercased().contains(q) { return true }
-            return entry.customFields.contains { $0.key.lowercased().contains(q) || $0.value.lowercased().contains(q) }
-        }
+        return EntrySearch.rank(all, query: searchText, entry: { $0 })
     }
 
     // MARK: - Apertura / creazione
