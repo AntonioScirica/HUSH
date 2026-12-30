@@ -6,6 +6,28 @@
     <description>Aggiornamenti di Hush per Mac</description>
     <language>it</language>
     <item>
+      <title>2.2.1</title>
+      <sparkle:version>36</sparkle:version>
+      <sparkle:shortVersionString>2.2.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description><![CDATA[
+        <h3>Ricerca più furba</h3>
+        <ul>
+          <li>Trovi una voce scrivendo quello che ricordi: nome, email, sito, note, campi extra o il nome del cassetto, in qualsiasi ordine</li>
+          <li>Non conta maiuscole e accenti, e perdona un errore di battitura</li>
+          <li>I risultati più pertinenti vengono mostrati per primi, ovunque: ⌘P, parete, elenco ed estensioni</li>
+          <li>Tolto il backup su Google Drive, che non era mai stato attivato</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/AntonioScirica/HUSH/releases/download/v2.2.1/Hush.dmg"
+        sparkle:edSignature="zMl3TOhhbfI/xZWNhmDm9sh+zVkox9gX/11rvfkXtpkhRpJOVHpJmPlBAVkK/U82JHKSnk1N5faIPRETG7/1Ag=="
+        length="3607151"
+        type="application/octet-stream"
+      />
+    </item>
+    <item>
       <title>2.2.0</title>
       <sparkle:version>35</sparkle:version>
       <sparkle:shortVersionString>2.2.0</sparkle:shortVersionString>

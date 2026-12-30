@@ -21,8 +21,8 @@ settings:
   base:
     DEVELOPMENT_TEAM: "" # <-- inserisci qui il tuo Team ID (Xcode > Signing & Capabilities)
     SWIFT_VERSION: "5.9"
-    MARKETING_VERSION: "2.2.0"
-    CURRENT_PROJECT_VERSION: "35"
+    MARKETING_VERSION: "2.2.1"
+    CURRENT_PROJECT_VERSION: "36"
 
 packages:
   VaultCore:
