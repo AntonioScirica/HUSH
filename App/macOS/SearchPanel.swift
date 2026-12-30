@@ -24,6 +24,7 @@ final class SearchPanelController {
 
     private var panel: NSPanel?
     private var osservatoreFuoco: NSObjectProtocol?
+    private var clicFuori: [Any] = []
     private static let width: CGFloat = 560
     /// Altezza FISSA, mai ridimensionata: barra + il massimo dei 5
     /// risultati possibili. Ridimensionare l'NSPanel a ogni tasto premuto
@@ -118,11 +119,26 @@ final class SearchPanelController {
         osservatoreFuoco = NotificationCenter.default.addObserver(
             forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
         ) { [weak self] _ in self?.close() }
+        // Il pannello non attiva Hush, quindi cliccando in un'altra app il
+        // "perde il fuoco" qui sopra spesso non arriva: i clic vanno
+        // guardati direttamente. Globale = clic nelle altre app (o sulle
+        // parti trasparenti del pannello, che lasciano passare il clic);
+        // locale = clic in altre finestre di Hush.
+        let tipi: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        if let g = NSEvent.addGlobalMonitorForEvents(matching: tipi, handler: { [weak self] _ in
+            Task { @MainActor in self?.close() }
+        }) { clicFuori.append(g) }
+        if let l = NSEvent.addLocalMonitorForEvents(matching: tipi, handler: { [weak self] event in
+            if event.window !== self?.panel { Task { @MainActor in self?.close() } }
+            return event
+        }) { clicFuori.append(l) }
     }
 
     private func close() {
         if let osservatoreFuoco { NotificationCenter.default.removeObserver(osservatoreFuoco) }
         osservatoreFuoco = nil
+        clicFuori.forEach(NSEvent.removeMonitor)
+        clicFuori = []
         panel?.close()
         panel = nil
     }
