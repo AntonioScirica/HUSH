@@ -6,6 +6,26 @@
     <description>Aggiornamenti di Hush per Mac</description>
     <language>it</language>
     <item>
+      <title>2.2.4</title>
+      <sparkle:version>39</sparkle:version>
+      <sparkle:shortVersionString>2.2.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <pubDate>Wed, 30 Dec 2026 19:00:00 +0000</pubDate>
+      <description><![CDATA[
+        <h3>Novità</h3>
+        <ul>
+          <li>Impostazioni → Dati → «Esporta in Excel (CSV)»: tutte le voci di tutti i cassetti in un file che si apre con Excel o Numbers</li>
+          <li>Importare un CSV creato con Excel o su Windows ora funziona (prima finiva tutto su una riga)</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/AntonioScirica/HUSH/releases/download/v2.2.4/Hush.dmg"
+        sparkle:edSignature="RlTmmyp9uaH5fyJu/uISKizqVMpTQGd4G8hEpVZUF7t0EEdh2sVkUSAP1NlO+kfOiWK3KpTZdj6TvJK7Qyc6Bg=="
+        length="3617340"
+        type="application/octet-stream"
+      />
+    </item>
+    <item>
       <title>2.2.3</title>
       <sparkle:version>38</sparkle:version>
       <sparkle:shortVersionString>2.2.3</sparkle:shortVersionString>

@@ -28,6 +28,7 @@ struct SettingsView: View {
     /// Chiave appena generata: mostrata finché la finestra resta aperta.
     @State private var newRecovery: String?
     @State private var confirmRegenerate = false
+    @State private var confermaCSV = false
     /// I dati viaggiano CON la presentazione, non in uno stato letto a parte:
     /// assegnare l'elenco e alzare un flag nello stesso istante faceva
     /// costruire la sheet con lo stato di prima, cioè vuota, la prima volta.
@@ -266,6 +267,12 @@ struct SettingsView: View {
 
 
                     #if os(macOS)
+                    Button { confermaCSV = true } label: {
+                        Label("Esporta in Excel (CSV)", systemImage: "tablecells")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(OutlineButtonStyle())
+
                     Button {
                         NSWorkspace.shared.activateFileViewerSelecting(
                             [VaultFileManager.shared.projectsDirectory]
@@ -415,6 +422,24 @@ struct SettingsView: View {
             }
             .sheetPaperLocal()
         }
+        #if os(macOS)
+        .alert("Esportare le password in chiaro?", isPresented: $confermaCSV) {
+            Button("Annulla", role: .cancel) {}
+            Button("Esporta") {
+                VaultTransfer.chooseCSVDestination { url in
+                    guard let url else { return }
+                    do {
+                        let n = try VaultTransfer.exportCSV(to: url)
+                        note = "Esportate \(n) voci."; error = nil
+                    } catch {
+                        self.error = "Esportazione non riuscita: \(error.localizedDescription)"
+                    }
+                }
+            }
+        } message: {
+            Text("Il file non è cifrato: chiunque lo apra legge tutte le password. Tienilo in un posto sicuro e cancellalo quando non ti serve più.")
+        }
+        #endif
         .alert("Rigenerare la chiave di recupero?", isPresented: $confirmRegenerate) {
             Button("Annulla", role: .cancel) {}
             Button("Rigenera", role: .destructive) { regenerateRecovery() }

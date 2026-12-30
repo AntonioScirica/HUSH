@@ -150,8 +150,9 @@ enum CSVImport {
             switch ch {
             case "\"": inQuotes = true
             case ",":  endField()
-            case "\n": endRow()
-            case "\r": break   // CRLF: il \n che segue chiude la riga
+            // In Swift "\r\n" è UN solo carattere, non "\r" seguito da "\n":
+            // i CSV di Windows ed Excel non andavano mai a capo.
+            case "\n", "\r\n", "\r": endRow()
             default:   field.append(ch)
             }
         }

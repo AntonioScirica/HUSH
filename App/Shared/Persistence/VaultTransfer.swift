@@ -1,6 +1,7 @@
 import Foundation
 #if os(macOS)
 import AppKit
+import UniformTypeIdentifiers
 #endif
 import VaultCore
 
@@ -96,6 +97,41 @@ enum VaultTransfer {
         return try await Task.detached(priority: .userInitiated) {
             try exportSync(to: parent, projects: projects, vaultDir: vaultDir)
         }.value
+    }
+
+    // MARK: - Esportazione leggibile (CSV)
+
+    /// Tutte le voci di tutti i cassetti in un CSV in chiaro, da aprire con
+    /// Excel o Numbers. Intestazioni in inglese apposta: sono quelle che
+    /// riconoscono gli altri gestori (e l'import di Hush stesso), così il
+    /// file serve anche per traslocare. Ritorna quante voci ha scritto.
+    @MainActor
+    static func exportCSV(to url: URL) throws -> Int {
+        var righe = [["folder", "title", "username", "password", "url", "notes", "extra"]]
+        for project in VaultFileManager.shared.projects {
+            for e in VaultLibrary.shared.entries(of: project) {
+                let extra = e.customFields
+                    .filter { $0.key != EntryMapping.kindKey && !$0.value.isEmpty }
+                    .map { "\($0.key): \($0.value)" }
+                    .joined(separator: "\n")
+                righe.append([project.name, e.title, e.username, e.password, e.url, e.notes, extra])
+            }
+        }
+        // BOM: senza, Excel legge l'UTF-8 come Latin-1 e storpia gli accenti
+        let testo = "\u{FEFF}" + csv(righe)
+        try Data(testo.utf8).write(to: url, options: [.atomic, .completeFileProtection])
+        return righe.count - 1
+    }
+
+    /// Righe CSV standard: virgolette solo dove servono, `"` raddoppiata.
+    static func csv(_ righe: [[String]]) -> String {
+        righe.map { riga in
+            riga.map { campo in
+                campo.contains(where: { ",\"\n\r".contains($0) })
+                    ? "\"" + campo.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+                    : campo
+            }.joined(separator: ",")
+        }.joined(separator: "\r\n") + "\r\n"
     }
 
     // MARK: - Aspetto dei cassetti importati
@@ -566,6 +602,15 @@ enum VaultTransfer {
         panel.canCreateDirectories = true
         panel.prompt = "Esporta qui"
         panel.message = "Scegli dove creare la cartella coi cassetti"
+        panel.begin { completion($0 == .OK ? panel.url : nil) }
+    }
+
+    static func chooseCSVDestination(completion: @escaping (URL?) -> Void) {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.commaSeparatedText]
+        panel.nameFieldStringValue = "Hush password.csv"
+        panel.message = "Il file conterrà le password in chiaro"
+        panel.prompt = "Esporta"
         panel.begin { completion($0 == .OK ? panel.url : nil) }
     }
 
