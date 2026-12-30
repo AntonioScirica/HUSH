@@ -54,6 +54,11 @@ final class SearchPanelController {
             backing: .buffered,
             defer: false
         )
+        // Registrato subito: a Hush già sbloccato la vista avvisa "pronto"
+        // (onAutenticato) appena montata, cioè prima della fine di open().
+        // Se il pannello non c'era ancora, i clic fuori non venivano mai
+        // osservati e la barra restava aperta.
+        self.panel = panel
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
         panel.isMovableByWindowBackground = true
@@ -96,7 +101,6 @@ final class SearchPanelController {
             panel.setFrameOrigin(NSPoint(x: x, y: y))
         }
 
-        self.panel = panel
         panel.makeKeyAndOrderFront(nil)
         // L'osservatore parte solo a Touch ID finito (vedi onAutenticato
         // sopra): il pannello del sistema per l'autenticazione ruba lui

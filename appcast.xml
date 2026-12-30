@@ -6,6 +6,25 @@
     <description>Aggiornamenti di Hush per Mac</description>
     <language>it</language>
     <item>
+      <title>2.2.3</title>
+      <sparkle:version>38</sparkle:version>
+      <sparkle:shortVersionString>2.2.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <pubDate>Wed, 30 Dec 2026 17:00:00 +0000</pubDate>
+      <description><![CDATA[
+        <h3>Correzioni</h3>
+        <ul>
+          <li>Il popup di ricerca (⌘P) ora si chiude davvero cliccando fuori, anche con Hush già sbloccato</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/AntonioScirica/HUSH/releases/download/v2.2.3/Hush.dmg"
+        sparkle:edSignature="dtm72c86tcwTDFKV0QhahCg0NsGV5usknbKYXbfqqXNgC80CbFRMaNCp8laYtLPdkrTwHl4EunB3RLm8kc8bAg=="
+        length="3610436"
+        type="application/octet-stream"
+      />
+    </item>
+    <item>
       <title>2.2.2</title>
       <sparkle:version>37</sparkle:version>
       <sparkle:shortVersionString>2.2.2</sparkle:shortVersionString>
